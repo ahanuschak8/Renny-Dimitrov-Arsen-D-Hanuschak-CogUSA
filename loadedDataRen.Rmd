@@ -21,7 +21,7 @@ da36053.0002
 ```
 
 ```{r}
-da36053.0002$Participant_SchoolingYears <- da36053.0001$EDUC12D4
+da36053.0002$Participant_SchoolingYears <- da36053.0001$EDUC
 ```
 
 ```{r}
@@ -34,22 +34,13 @@ summary(linearRegforEduc)
 ```
 
 ```{r}
-demoDatClean$W2_MR_TSCORE <- as.numeric(scale(demoDatClean$W2_MR_TSCORE, scale = TRUE))
-demoDatClean$Participant_SchoolingYears <- as.numeric(scale(demoDatClean$Participant_SchoolingYears, scale = TRUE))
-
-CenteredLinearRegforEduc <- lm(W2_BF3_PSCORE~ W2_MR_TSCORE *Participant_SchoolingYears, data=demoDatClean)
-summary(CenteredLinearRegforEduc)
-```
-
-
-```{r}
 ##Matrix reasoning = W2_MR_TSCORE (score 1-100, 100=most), W2_BF3_PSCORE = conscientiousness (1-100, 100=most), Participant_SchoolingYears = amount of years participant was in school (1-17)
 
-##The only significant result from the moderated regression analysis is seen due to the average conscientiousness and matrix reasoning scores differing far above 0 on the intercept when schooling years is at 0. This confirms that the baseline level of conscientiousness & matrix reasoning scores is significantly above 0 with schooling years in the sample participants. 
+##The only significant result from the moderated regression analysis is seen due to the average conscientiousness and matrix reasoning scores differing far above 0 on the intercept when schooling years is at 0. This confirms that the baseline level of conscientiousness is significantly above 0 with schooling years in the sample participants. 
 
-##For a participant with 0 years of schooling, each 1-point increase in Matrix Reasoning is associated with a tiny, non-significant -0.024 point change in conscientiousness score.
+##For a participant with a schooling year equaling 0, matrix reasoning shows no statistically significant relationship with the trait of conscientiousness as the p-score is greater than 0.05 (0.490).
 
-##For a participant with a Matrix Reasoning score of 0, each additional year of schooling predicts a +4.91 point increase in conscientiousness score, BUT this is not statistically significant due to the p-score being greater than 0.05 (0.174)
+##For a participant with a Matrix Reasoning score of 0, each additional year of schooling predicts a +1.22 point increase in conscientiousness score, BUT this is not statistically significant due to the p-score being greater than 0.05 (0.174)
 
 ##Overall, the non-significant interaction (p = 0.362) indicates that schooling years do not moderate a link between matrix reasoning and conscientiousness scores in participant.
 ```
