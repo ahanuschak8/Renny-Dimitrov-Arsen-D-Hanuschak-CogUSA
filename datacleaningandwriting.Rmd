@@ -1,0 +1,109 @@
+---
+title: "datacleaningandsaving"
+author: "Arsen D. Hanuschak"
+date: "2026-12-01"
+output: html_document
+---
+```{r}
+library(here)
+library(tidyverse)
+library(labelled)
+```
+
+```{r}
+cogdatClean <- subset(cogdatClean, select = -c(W1_AGE))
+```
+
+```{r}
+# loading the datasets from rda file and renaming 
+load(here("36053-0001-Data.rda"))
+load(here("36053-0002-Data.rda"))
+
+demographicData <- da36053.0001
+testingData <- da36053.0002
+rm(da36053.0001)
+rm(da36053.0002)
+```
+
+```{r}
+# creating new dataframe to relevant columns from ds1, final clean dataset creation
+cogdatClean <- demographicData |> select(SAMPID, FEMALE, EDUC, COLL_DEG, BIRTHYR, W2_AGE, W2_RESULTCODE)
+```
+
+```{r}
+# inserting all relevant columns from ds2 into cleaned data
+cogdatClean$dataUsed <- testingData$W2_D_USE
+cogdatClean$bigfiveCalculated <- testingData$W2_BF_USE
+cogdatClean$Extraversion <- testingData$W2_BF1_PSCORE
+cogdatClean$Agreeableness <- testingData$W2_BF2_PSCORE
+cogdatClean$Conscientiousness <- testingData$W2_BF3_PSCORE
+cogdatClean$Neuroticism<- testingData$W2_BF4_PSCORE
+cogdatClean$Openness<- testingData$W2_BF5_PSCORE
+
+cogdatClean$numberSeriesW<- testingData$W2_NS_WSCORE
+cogdatClean$wordRetrievalP<- testingData$W2_RF_PSCORE
+cogdatClean$verbalAnalogiesW<- testingData$W2_VE_WSCORE
+cogdatClean$spatialRelationsP<- testingData$W2_SR_PSCORE
+cogdatClean$spatialRelationsW<- testingData$W2_SR_WSCORE
+cogdatClean$auditoryWorkingW<- testingData$W2_AM_WSCORE
+cogdatClean$visualMatchP<- testingData$W2_VM_PSCORE
+cogdatClean$visualMatchW<- testingData$W2_VM_WSCORE
+cogdatClean$incompWordsW<- testingData$W2_IW_WSCORE
+cogdatClean$conceptFormW<- testingData$W2_CF_WSCORE
+cogdatClean$calculationW<- testingData$W2_CA_WSCORE
+cogdatClean$wordAttackW<- testingData$W2_WA_WSCORE
+cogdatClean$matrixReasonT<- testingData$W2_MR_TSCORE
+
+cogdatClean$pictVocabW<- testingData$W2_PV_WSCORE
+cogdatClean$vocabulary<- testingData$W2_VC_TSCORE
+```
+
+```{r}
+# renaming original column names from ds1 for consistency with cleaned format
+cogdatClean <- cogdatClean |> rename(
+  gender = FEMALE,
+  yearsEducation = EDUC,
+  collDegree = COLL_DEG,
+  birthyear = BIRTHYR,
+  w2age = W2_AGE,
+)
+```
+
+```{r}
+# testing variable label code https://www.rdocumentation.org/packages/labelled/versions/2.16.1/topics/var_label
+var_label(cogdatClean) <- list(
+  birthyear = "Year of Birth"
+)
+```
+
+```{r}
+# filtering out any incomplete or refused interviews. Participants that partially completed the interview were still included in the primary dataset, however we choose to exclude those partipants from our analysis to not skew the composite scores.
+
+cogdatClean <- cogdatClean |> filter(W2_RESULTCODE== "(1001) intvw complete")
+```
+
+```{r}
+# standardizing scores for all relevant columns into Z score, standardizing only based on the dataset
+fluidZ <- scale(cogdatClean[, c("numberSeriesW", "wordRetrievalP", "verbalAnalogiesW",
+                              "spatialRelationsW", "auditoryWorkingW", "visualMatchW",
+                              "incompWordsW", "conceptFormW", "calculationW",
+                              "wordAttackW", "matrixReasonT")])
+crystallizedZ <- scale(cogdatClean[, c("pictVocabW", "vocabulary")])
+
+# creating composite "fluid intelligence" and "crystallized intelligence" score for each participant using the prior derived Z score
+cogdatClean$fluidComposite<- rowMeans(fluidZ, na.rm = TRUE)
+cogdatClean$crystallizedComposite <- rowMeans(crystallizedZ, na.rm = TRUE)
+
+
+```
+
+```{r}
+var_label(cogdatClean) <- list(
+  fluidComposite = "standardized based on mean of z for each variable (11)",
+  crystallizedComposite = "standardized based on mean of z for each variable (2)"
+)
+```
+
+```{r}
+write.csv(cogdatClean, "cogdatClean.csv", row.names = FALSE)
+```
