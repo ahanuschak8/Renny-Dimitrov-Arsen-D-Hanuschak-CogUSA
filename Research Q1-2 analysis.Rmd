@@ -1,0 +1,69 @@
+---
+title: "Research Q1-2 analysis"
+author: "Arsen D. Hanuschak"
+date: "2026-12-08"
+output: html_document
+---
+```{r}
+library(tidyverse)
+library(readr)
+```
+
+```{r}
+cogdatClean <- read_csv("cogdatClean.csv")
+view(cogdatClean)
+```
+
+Pivot to longer data
+```{r}
+longcogDat <- pivot_longer(cogdatClean, cols= c("crystallizedComposite", "fluidComposite"), names_to="abilityType", values_to="cognitiveScore")
+```
+
+Question 1
+```{r}
+q1analysis <- cogdatClean |> select(Openness, fluidComposite, crystallizedComposite, w2age, gender, yearsEducation) |> mutate(gender = factor(gender, levels = c("(1) female", "(0) male"), labels = c("Female", "Male")))
+```
+
+```{r}
+# Fluid ability linear regression
+lmFluid <- lm(fluidComposite ~ Openness + w2age + gender + yearsEducation, data = q1analysis)
+summary(lmFluid)
+
+
+# Crystallized ability linear regression
+lmCrystallized <- lm(crystallizedComposite ~ Openness + w2age + gender + yearsEducation, data = q1analysis)
+summary(lmCrystallized)
+
+# may be removing the additive variables, not sure how to plot them
+```
+
+Separate graphs for fluid and crystallized. I believe these do not account for the variables we wanted to control for...
+```{r}
+ggplot(q1analysis, aes(Openness, fluidComposite)) + geom_point(alpha = .2) + geom_smooth(method = "lm", linetype = "dashed") + labs(title = "Openness and Fluid Ability", x = "Openness (0-100)", y = "Fluid Ability Z-score") + theme_bw()
+```
+```{r}
+ggplot(q1analysis, aes(Openness, crystallizedComposite)) + geom_point(alpha = .2) + geom_smooth(method = "lm", color = "red", linetype = "dashed") + labs(title = "Openness and Crystallized Ability", x = "Crystallized (0-100)", y = "Crystallized Ability Z-score") + theme_bw()
+```
+
+superimposed model with only regression lines, using long data
+```{r}
+ggplot(longcogDat, aes(Openness, cognitiveScore,color = abilityType)) + geom_smooth(method = "lm") + labs(title = "Openness and Cognitive Ability", subtitle = "Fluid and Crystallized Ability", x = "Openness Score (0–100)", y = "Cognitive Ability (z-score)", color = "Ability Type") + theme_classic()
+```
+
+
+Question 2
+```{r}
+#may be worth scrapping this question
+```
+
+```{r}
+lmFluid2 <- lm(fluidComposite ~ (Openness + Conscientiousness + Extraversion + Agreeableness + Neuroticism) * w2age, data = cogdatClean)
+
+summary(lmFluid2)
+
+
+lmCrystallized2 <- lm(crystallizedComposite ~ (Openness + Conscientiousness + Extraversion + Agreeableness + Neuroticism) * w2age, data = cogdatClean)
+
+summary(lmCrystallized2)
+```
+
