@@ -1,5 +1,5 @@
 ---
-title: "Research Q1-2 analysis"
+title: "Research Q1 analysis"
 author: "Arsen D. Hanuschak"
 date: "2026-12-08"
 output: html_document
@@ -26,18 +26,16 @@ q1analysis <- cogdatClean |> select(Openness, fluidComposite, crystallizedCompos
 
 ```{r}
 # Fluid ability linear regression
-lmFluid <- lm(fluidComposite ~ Openness + w2age + gender + yearsEducation, data = q1analysis)
+lmFluid <- lm(fluidComposite ~ Openness, data = q1analysis)
 summary(lmFluid)
 
 
 # Crystallized ability linear regression
-lmCrystallized <- lm(crystallizedComposite ~ Openness + w2age + gender + yearsEducation, data = q1analysis)
+lmCrystallized <- lm(crystallizedComposite ~ Openness, data = q1analysis)
 summary(lmCrystallized)
-
-# may be removing the additive variables, not sure how to plot them
 ```
 
-Separate graphs for fluid and crystallized. I believe these do not account for the variables we wanted to control for...
+Separate graphs for fluid and crystallized.
 ```{r}
 ggplot(q1analysis, aes(Openness, fluidComposite)) + geom_point(alpha = .2) + geom_smooth(method = "lm", linetype = "dashed") + labs(title = "Openness and Fluid Ability", x = "Openness (0-100)", y = "Fluid Ability Z-score") + theme_bw()
 ```
@@ -50,20 +48,11 @@ superimposed model with only regression lines, using long data
 ggplot(longcogDat, aes(Openness, cognitiveScore,color = abilityType)) + geom_smooth(method = "lm") + labs(title = "Openness and Cognitive Ability", subtitle = "Fluid and Crystallized Ability", x = "Openness Score (0–100)", y = "Cognitive Ability (z-score)", color = "Ability Type") + theme_classic()
 ```
 
-
-Question 2
 ```{r}
-#may be worth scrapping this question
+cor.test(q1analysis$Openness, q1analysis$fluidComposite)
+#0.296
+cor.test(q1analysis$Openness, q1analysis$crystallizedComposite)
+#0.347
 ```
 
-```{r}
-lmFluid2 <- lm(fluidComposite ~ (Openness + Conscientiousness + Extraversion + Agreeableness + Neuroticism) * w2age, data = cogdatClean)
-
-summary(lmFluid2)
-
-
-lmCrystallized2 <- lm(crystallizedComposite ~ (Openness + Conscientiousness + Extraversion + Agreeableness + Neuroticism) * w2age, data = cogdatClean)
-
-summary(lmCrystallized2)
-```
-
+Research question 2 has been 86'd
