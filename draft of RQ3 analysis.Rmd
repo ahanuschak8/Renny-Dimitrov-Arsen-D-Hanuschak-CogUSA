@@ -1,0 +1,66 @@
+---
+title: "Data Analysis Question 3"
+author: "Renny Dimitrov"
+date: "2026-12-07"
+output: html_document
+---
+
+```{r}
+library(here)
+library(tidyverse)
+library(labelled)
+```
+
+```{r}
+library(readr)
+cogdatClean <- read_csv("~/PSY 4802 Arsen & Renny Final Project/cogdatClean.csv")
+View(cogdatClean)
+```
+
+##Practice for understanding separate results of crystallized & fluid intelligence scores per participant 
+
+```{r}
+##Linear regression models for both Crystallized and Fluid intelligence composite scores predicted by Age.
+
+lmC <- lm(w2age ~crystallizedComposite, data=cogdatClean)
+summary(lmC)
+
+lmF <- lm(w2age~fluidComposite, data=cogdatClean)
+summary(lmF)
+
+##get rid of(?)
+cor.test(fitted(lmC), fitted(lmF))
+
+```
+
+```{r}
+##Graph of Linear regression model for Crystallized Intelligence Composite Scores, predicted by age
+
+ggplot(cogdatClean, aes(w2age, crystallizedComposite))+geom_point()+geom_smooth(method = "lm", se = TRUE)+theme_minimal()
+```
+
+```{r}
+##Graph of Linear regression model for Fluid Intelligence Composite Scores, predicted by age
+ggplot(cogdatClean, aes(w2age, fluidComposite))+geom_point()+geom_smooth(method = "lm", se = TRUE)+theme_minimal()
+
+```
+
+
+##Not 2 separate models --> Combined into 1 regression model (Finalized Version)
+
+```{r}
+##Long data format for cognitive performance scores per participants + linear regression of data
+
+longcogDat <- pivot_longer(cogdatClean, cols= c("crystallizedComposite", "fluidComposite"), names_to="abilityType", values_to="cognitiveScore")
+
+lmCF <- lm(w2age~cognitiveScore, data=longcogDat)
+summary(lmCF)
+
+```
+
+```{r}
+##Graph of linear regressions for cognitive ability scores (fluid & crystallized) by participant age 
+library(ggplot2)
+
+ggplot(longcogDat, aes(x=w2age, y=cognitiveScore, color=abilityType))+geom_point(alpha=0.2) +geom_smooth(method="lm", se=TRUE, aes(color=abilityType), linewidth=1.5)+ scale_color_manual(values=c("crystallizedComposite"="darkslategray4","fluidComposite"="darkorchid3"), labels=c("Crystallized Composite", "Fluid Composite"), name="Ability Type")+labs(title="Linear Regression Comparison between Cognitive Scores by Ability Type", x="Participant Age", y="Standardized Cognitive Scores")+theme_minimal()
+```
