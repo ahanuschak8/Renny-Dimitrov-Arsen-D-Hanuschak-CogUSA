@@ -1,0 +1,33 @@
+---
+title: "Data Analysis Question 4"
+author: "Renny Dimitrov"
+date: "2026-12-07"
+output: html_document
+---
+
+```{r}
+library(here)
+library(tidyverse)
+library(labelled)
+```
+
+```{r}
+library(readr)
+cogdatClean <- read_csv("cogdatClean.csv")
+View(cogdatClean)
+```
+
+```{r}
+## Linear Regression done for conscientiousness and matrix reasoning moderated by amount of schooling years 
+
+lm1 <- lm(matrixReasonT~Conscientiousness *yearsEducation, data=cogdatClean)
+summary(lm1)
+
+```
+
+```{r}
+library(ggplot2)
+library(viridis)
+ggplot(cogdatClean, aes(matrixReasonT, Conscientiousness, color = yearsEducation))+ geom_point()+geom_smooth(method="lm", se=TRUE, aes(color=yearsEducation))+labs(title = "Matrix Reasoning and Conscientiousness by Years of Education", x = "Matrix Reasoning (T-score)", y = "Conscientiousness (B5 P-score)", color = "Years of Education")+theme_bw() + scale_color_viridis(option = "magma", discrete=FALSE)
+
+```
