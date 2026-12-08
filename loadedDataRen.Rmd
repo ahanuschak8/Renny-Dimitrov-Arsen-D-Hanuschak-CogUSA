@@ -45,3 +45,14 @@ summary(linearRegforEduc)
 ##Overall, the non-significant interaction (p = 0.362) indicates that schooling years do not moderate a link between matrix reasoning and conscientiousness scores in participant.
 ```
 
+
+```{r}
+demoDatClean$W2_MR_TSCORE <- as.numeric(scale(demoDatClean$W2_MR_TSCORE, scale = TRUE))
+demoDatClean$Participant_SchoolingYears <- as.numeric(scale(demoDatClean$Participant_SchoolingYears, scale = TRUE))
+
+CenteredLinearRegforEduc <- lm(W2_BF3_PSCORE~ W2_MR_TSCORE *Participant_SchoolingYears, data=demoDatClean)
+summary(CenteredLinearRegforEduc)
+
+##Attempt at centering the data 
+```
+
