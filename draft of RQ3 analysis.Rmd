@@ -17,50 +17,25 @@ cogdatClean <- read_csv("cogdatClean.csv")
 View(cogdatClean)
 ```
 
-##Practice for understanding separate results of crystallized & fluid intelligence scores per participant 
-
 ```{r}
-##Linear regression models for both Crystallized and Fluid intelligence composite scores predicted by Age.
+## Linear Regression done for conscientiousness and matrix reasoning moderated by amount of schooling years 
 
-lmC <- lm(w2age ~crystallizedComposite, data=cogdatClean)
-summary(lmC)
-
-lmF <- lm(w2age~fluidComposite, data=cogdatClean)
-summary(lmF)
-
-##get rid of(?)
-cor.test(fitted(lmC), fitted(lmF))
+lm1 <- lm(matrixReasonT~Conscientiousness *yearsEducation, data=cogdatClean)
+summary(lm1)
 
 ```
 
 ```{r}
-##Graph of Linear regression model for Crystallized Intelligence Composite Scores, predicted by age
-
-ggplot(cogdatClean, aes(w2age, crystallizedComposite))+geom_point()+geom_smooth(method = "lm", se = TRUE)+theme_minimal()
-```
-
-```{r}
-##Graph of Linear regression model for Fluid Intelligence Composite Scores, predicted by age
-ggplot(cogdatClean, aes(w2age, fluidComposite))+geom_point()+geom_smooth(method = "lm", se = TRUE)+theme_minimal()
-
-```
-
-
-##Not 2 separate models --> Combined into 1 regression model (Finalized Version)
-
-```{r}
-##Long data format for cognitive performance scores per participants + linear regression of data
-
-longcogDat <- pivot_longer(cogdatClean, cols= c("crystallizedComposite", "fluidComposite"), names_to="abilityType", values_to="cognitiveScore")
-
-lmCF <- lm(w2age~cognitiveScore, data=longcogDat)
-summary(lmCF)
-
-```
-
-```{r}
-##Graph of linear regressions for cognitive ability scores (fluid & crystallized) by participant age 
 library(ggplot2)
+library(viridis)
+ggplot(cogdatClean, aes(Conscientiousness, matrixReasonT, color = yearsEducation))+ geom_point()+geom_smooth(method="lm", se=TRUE)+labs(title = "Matrix Reasoning and Conscientiousness by Years of Education", x = "Conscientiousness (0-100)", y = "Standardized Matrix Reasoning", color = "Years of Education")+theme_bw() + scale_color_viridis(option = "turbo", discrete=FALSE)
 
-ggplot(longcogDat, aes(x=w2age, y=cognitiveScore, color=abilityType))+geom_point(alpha=0.2) +geom_smooth(method="lm", se=TRUE, aes(color=abilityType), linewidth=1.5)+ scale_color_manual(values=c("crystallizedComposite"="darkslategray4","fluidComposite"="darkorchid3"), labels=c("Crystallized Composite", "Fluid Composite"), name="Ability Type")+labs(title="Linear Regression Comparison between Cognitive Scores by Ability Type", x="Participant Age", y="Standardized Cognitive Scores")+theme_bw()
+```
+
+```{r}
+# Create a temporary 3 level grouping variable for plotting using new case_when (more efficient ifelse) https://rpubs.com/jenrichmond/case_when
+cogdatCleantemp <- cogdatClean |> mutate(edu_group = case_when(yearsEducation <= mean(yearsEducation, na.rm = TRUE) - 2.315 ~ "-1 SD", yearsEducation >= mean(yearsEducation, na.rm = TRUE) + 2.315 ~ "+1 SD", TRUE ~ "Mean"), edu_group = factor(edu_group, levels = c("-1 SD", "Mean", "+1 SD")))
+
+# Plot geom_point and geom_smooth
+ggplot(cogdatCleantemp, aes(x = Conscientiousness, y = matrixReasonT, color = edu_group)) + geom_point(alpha = 0.6) + geom_smooth(method = "lm") + scale_color_manual(values = c("#ffb400", "#20a39e", "#ef5b5b")) + labs(title = "Matrix Reasoning Predicted by Conscientiousness Across \nEducation Levels", subtitle = "Linear trends grouped by years of education (\u00B11 SD = 2.32 years)", x = "Conscientiousness", y = "Matrix Reasoning Standardized Score", color = "Years of Education") + theme_classic()+theme(plot.title = element_text(face = "bold"))
 ```

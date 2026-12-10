@@ -40,12 +40,16 @@ Separate graphs for fluid and crystallized.
 ggplot(q1analysis, aes(Openness, fluidComposite)) + geom_point(alpha = .2) + geom_smooth(method = "lm", linetype = "dashed") + labs(title = "Openness and Fluid Ability", x = "Openness (0-100)", y = "Fluid Ability Z-score") + theme_bw()
 ```
 ```{r}
-ggplot(q1analysis, aes(Openness, crystallizedComposite)) + geom_point(alpha = .2) + geom_smooth(method = "lm", color = "red", linetype = "dashed") + labs(title = "Openness and Crystallized Ability", x = "Crystallized (0-100)", y = "Crystallized Ability Z-score") + theme_bw()
+ggplot(q1analysis, aes(Openness, crystallizedComposite)) + geom_point(alpha = .2) + geom_smooth(method = "lm", color = "red", linetype = "dashed") + labs(title = "Openness and Crystallized Ability", x = "Openness (0-100)", y = "Crystallized Ability Z-score") + theme_bw()
 ```
 
 superimposed model with only regression lines, using long data
 ```{r}
-ggplot(longcogDat, aes(Openness, cognitiveScore,color = abilityType)) + geom_smooth(method = "lm") + labs(title = "Openness and Cognitive Ability", subtitle = "Fluid and Crystallized Ability", x = "Openness Score (0–100)", y = "Cognitive Ability (z-score)", color = "Ability Type") + theme_classic()
+ggplot(longcogDat, aes(Openness, cognitiveScore,color = abilityType)) + geom_smooth(method = "lm") + labs(title = "Openness to Experience Positively Predicts Crystallized and Fluid Ability", x = "Openness (0–100)", y = "Standardized Cognitive Score", color = "Ability Type") + theme_classic()
+```
+
+```{r}
+ggplot(longcogDat, aes(Openness, cognitiveScore,color = abilityType)) + geom_point(alpha = 0.2) + geom_smooth(method = "lm", linetype = "longdash") + scale_color_manual(values=c("crystallizedComposite"="darkslategray4","fluidComposite"="darkorchid3"), labels=c("Crystallized Composite", "Fluid Composite"), name="Ability Type")+labs(title = "Openness to Experience Positively Predicts Crystallized \nand Fluid Ability", x = "Openness Score (0–100)", y = "Standardized Cognitive Score", color = "Ability Type") + theme_classic()+ theme(plot.title = element_text(face = "bold"), legend.position = "none")
 ```
 
 ```{r}
