@@ -24,93 +24,42 @@ Pivot to longer data
 longcogDat <- pivot_longer(cogdatClean, cols= c("crystallizedComposite", "fluidComposite"), names_to="abilityType", values_to="cognitiveScore")
 ```
 
-## Research Question 1
+## Research Question 1:
+
+# Is openness to experience associated with higher cognitive abilities in older adults?
+
+Null (H0): Openness scores are not significant predictors of fluid and crystallized intelligence ability.
+Alternative (H1): Higher Openness scores are significant predictors of higher fluid and crystallized intelligence ability (one-directional: positive).
+
 ```{r}
 q1analysis <- cogdatClean |> select(Openness, fluidComposite, crystallizedComposite, w2age, gender, yearsEducation) |> mutate(gender = factor(gender, levels = c("(1) female", "(0) male"), labels = c("Female", "Male")))
 ```
 
 ```{r}
-# Fluid ability linear regression
+# Fluid ability linear regression for whether openness, age, gender, and years of education interact with fluid intelligence.
 lmFluid <- lm(fluidComposite ~ Openness + w2age + gender + yearsEducation, data = q1analysis)
 summary(lmFluid)
 
 
-# Crystallized ability linear regression
+# Crystallized ability linear regression for whether openness, age, gender, and years of education interact with crystallized intelligence.
 lmCrystallized <- lm(crystallizedComposite ~ Openness + w2age + gender + yearsEducation, data = q1analysis)
 summary(lmCrystallized)
-
-# may be removing the additive variables, not sure how to plot them
-```
-
-Separate graphs for fluid and crystallized. I believe these do not account for the variables we wanted to control for...
-```{r}
-ggplot(q1analysis, aes(Openness, fluidComposite)) + geom_point(alpha = .2) + geom_smooth(method = "lm", linetype = "dashed") + labs(title = "Openness and Fluid Ability", x = "Openness (0-100)", y = "Fluid Ability Z-score") + theme_bw()
-```
-
-```{r}
-ggplot(q1analysis, aes(Openness, crystallizedComposite)) + geom_point(alpha = .2) + geom_smooth(method = "lm", color = "red", linetype = "dashed") + labs(title = "Openness and Crystallized Ability", x = "Crystallized (0-100)", y = "Crystallized Ability Z-score") + theme_bw()
 ```
 
 Superimposed model with only regression lines, using long data
 ```{r}
-ggplot(longcogDat, aes(Openness, cognitiveScore,color = abilityType)) + geom_smooth(method = "lm") + labs(title = "Openness and Cognitive Ability", subtitle = "Fluid and Crystallized Ability", x = "Openness Score (0–100)", y = "Cognitive Ability (z-score)", color = "Ability Type") + theme_classic()
+ggplot(longcogDat, aes(Openness, cognitiveScore,color = abilityType)) + geom_point(alpha = 0.2) + geom_smooth(method = "lm", linetype = "longdash") + scale_color_manual(values=c("crystallizedComposite"="darkslategray4","fluidComposite"="darkorchid3"), labels=c("Crystallized Composite", "Fluid Composite"), name="Ability Type")+labs(title = "Openness to Experience Positively Predicts Crystallized \nand Fluid Ability", x = "Openness Score (0–100)", y = "Standardized Cognitive Score", color = "Ability Type") + theme_classic()+ theme(plot.title = element_text(face = "bold"), legend.position = "none")
 ```
 
+## Research Question 2:
 
-## (Scrapped) Question 2 --> Lower Question #'s by 1
-```{r}
-#may be worth scrapping this question
-```
+# Is the relationship between age and intelligence score moderated by intelligence type (fluid or crystallized)?
 
-```{r}
-lmFluid2 <- lm(fluidComposite ~ (Openness + Conscientiousness + Extraversion + Agreeableness + Neuroticism) * w2age, data = cogdatClean)
-
-summary(lmFluid2)
-
-
-lmCrystallized2 <- lm(crystallizedComposite ~ (Openness + Conscientiousness + Extraversion + Agreeableness + Neuroticism) * w2age, data = cogdatClean)
-
-summary(lmCrystallized2)
-```
-
-
-## (Actual) Research Question 2
-
-Practice for understanding separate results of crystallized & fluid intelligence scores per participant 
-```{r}
-##Linear regression models for both Crystallized and Fluid intelligence composite scores predicted by Age.
-
-lmC <- lm(w2age ~crystallizedComposite, data=cogdatClean)
-summary(lmC)
-
-lmF <- lm(w2age~fluidComposite, data=cogdatClean)
-summary(lmF)
-
-##get rid of(?)
-cor.test(fitted(lmC), fitted(lmF))
-
-```
+Null (H0): Intelligence type does not moderate the relationship between age and intelligence.
+Alternative (H1): Fluid intelligence scores will decrease at a significantly faster rate with age than crystallized intelligence scores (one-directional: negative).
 
 ```{r}
-##Graph of Linear regression model for Crystallized Intelligence Composite Scores, predicted by age
-
-ggplot(cogdatClean, aes(w2age, crystallizedComposite))+geom_point()+geom_smooth(method = "lm", se = TRUE)+theme_minimal()
-```
-
-```{r}
-##Graph of Linear regression model for Fluid Intelligence Composite Scores, predicted by age
-ggplot(cogdatClean, aes(w2age, fluidComposite))+geom_point()+geom_smooth(method = "lm", se = TRUE)+theme_minimal()
-
-```
-
-Not 2 separate models --> Combined into 1 regression model (Finalized Version)
-```{r}
-##Long data format for cognitive performance scores per participants + linear regression of data
-
-longcogDat <- pivot_longer(cogdatClean, cols= c("crystallizedComposite", "fluidComposite"), names_to="abilityType", values_to="cognitiveScore")
-
-lmCF <- lm(w2age~cognitiveScore, data=longcogDat)
-summary(lmCF)
+# Linear Mixed-Effects Model to determine if ability type (crystallized vs fluid intelligence) impact cognitive ability scores based on age of participants.
 
 lmME <- lmer(cognitiveScore~abilityType*w2age+(1|SAMPID), data=longcogDat)
 summary(lmME)
@@ -118,25 +67,21 @@ summary(lmME)
 ```
 
 ```{r}
-##Graph of linear regressions for cognitive ability scores (fluid & crystallized) by participant age 
-
 ggplot(longcogDat, aes(w2age, cognitiveScore, color=abilityType))+geom_point(alpha=0.2) +geom_smooth(method="lm", linetype = "longdash")+ scale_color_manual(values=c("crystallizedComposite"="darkslategray4","fluidComposite"="darkorchid3"), labels=c("Crystallized Composite", "Fluid Composite"), name="Ability Type")+labs(title="Divergent Trajectory for Fluid and Crystallized Intelligence by Age", subtitle = "Fluid Intelligence Declines at a Higher Rate", x="Participant Age", y="Standardized Cognitive Scores")+theme_classic()+theme(plot.title = element_text(face = "bold"), legend.position = "none")
 ```
 
-
 ## Research Question 3
 
+# Is the relationship between conscientiousness and matrix reasoning moderated by level of education?
+
+Null (H0): Level of education does not moderate the association between Conscientiousness and matrix reasoning.
+Alternative (H1): Level of education significantly moderates the association between Conscientiousness and matrix reasoning. (non-directional).
+
 ```{r}
-## Linear Regression done for conscientiousness and matrix reasoning moderated by amount of schooling years 
+## Linear Regression of whether conscientiousness is impacted by matrix reasoning scores that are moderated by amount of schooling years 
 
 lm1 <- lm(matrixReasonT~Conscientiousness *yearsEducation, data=cogdatClean)
 summary(lm1)
-
-```
-
-```{r}
-ggplot(cogdatClean, aes(Conscientiousness, matrixReasonT, color = yearsEducation))+ geom_point()+geom_smooth(method="lm", se=TRUE)+labs(title = "Matrix Reasoning and Conscientiousness by Years of Education", x = "Conscientiousness (0-100)", y = "Standardized Matrix Reasoning", color = "Years of Education")+theme_bw() + scale_color_viridis(option = "turbo", discrete=FALSE)
-
 ```
 
 ```{r}
